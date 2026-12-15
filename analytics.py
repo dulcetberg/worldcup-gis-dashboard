@@ -153,7 +153,14 @@ with col_map:
     st.subheader(f"🗺️ GIS Vector Route Layer: Team {active_team}")
     
     # Initialize Map Object over North America
-    m = folium.Map(location=[38.0, -97.0], zoom_start=4, tiles="CartoDB positron")
+    # CARTO's free basemaps now require an API key (tiles show an "API KEY
+    # REQUIRED" watermark), so use Esri's keyless light gray canvas + labels.
+    esri = "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/{}/MapServer/tile/{{z}}/{{y}}/{{x}}"
+    esri_attr = "Tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors"
+    m = folium.Map(location=[38.0, -97.0], zoom_start=4, tiles=None)
+    for layer in ("World_Light_Gray_Base", "World_Light_Gray_Reference"):
+        folium.TileLayer(esri.format(layer), attr=esri_attr, name=layer,
+                         max_zoom=16, control=False).add_to(m)
     
     # Draw all 16 stadium background markers
     for name, coords in stadiums_data.items():
